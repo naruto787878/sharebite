@@ -1,0 +1,41 @@
+/* ShareBite Custom Styles */
+
+/* Utility */
+.fw-700 { font-weight: 700 !important; }
+.fw-800 { font-weight: 800 !important; }
+.fw-900 { font-weight: 900 !important; }
+
+/* Animations */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-in-up { animation: fadeInUp 0.5s ease both; }
+
+/* Donation grid hover */
+.donation-grid-item:hover .card { transform: translateY(-4px); box-shadow: 0 12px 36px rgba(0,0,0,0.15); }
+
+/* Scrollbar */
+.chat-messages::-webkit-scrollbar { width: 4px; }
+.chat-messages::-webkit-scrollbar-thumb { background: #ddd; border-radius: 4px; }
+
+/* Status badge overrides */
+.badge-pending  { background: #fff3cd !important; color: #856404 !important; }
+.badge-accepted { background: #d1ecf1 !important; color: #0c5460 !important; }
+.badge-picked   { background: #cce5ff !important; color: #004085 !important; }
+.badge-completed{ background: #d4edda !important; color: #155724 !important; }
+.badge-expired  { background: #f8d7da !important; color: #721c24 !important; }
+.badge-cancelled{ background: #e2e3e5 !important; color: #383d41 !important; }
+
+/* Mobile tweaks */
+@media (max-width: 768px) {
+  .page-header h1 { font-size: 1.4rem; }
+  .stat-card { padding: 1rem; }
+  .stat-card .stat-num { font-size: 1.8rem; }
+  .card-body { padding: 1rem; }
+}
+
+/* Print */
+@media print {
+  .navbar, footer, #chat-fab, #chat-widget { display: none !important; }
+}

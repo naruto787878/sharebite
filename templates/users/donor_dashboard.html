@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}Donor Dashboard — ShareBite{% endblock %}
+{% block extra_css %}
+<style>
+  .stat-card-1 { --c1: #ff6b35; --c2: #ff9a56; }
+  .stat-card-2 { --c1: #667eea; --c2: #764ba2; }
+  .stat-card-3 { --c1: #11998e; --c2: #38ef7d; }
+  .stat-card-4 { --c1: #f093fb; --c2: #f5576c; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: 20px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div>
+        <h1><i class="bi bi-speedometer2 me-2"></i>Donor Dashboard</h1>
+        <p class="mb-0" style="opacity:0.75;">Welcome back, {{ user.first_name|default:user.username }}! 🙏 Every donation counts.</p>
+      </div>
+      <a href="{% url 'add_donation' %}" class="btn btn-primary px-4 py-2 fw-700">
+        <i class="bi bi-plus-circle-fill me-2"></i>Add New Donation
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <!-- STATS -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="stat-card stat-card-1 text-white">
+        <div class="stat-icon">🍱</div>
+        <div class="stat-num mt-2">{{ stats.total }}</div>
+        <div class="stat-label">Total Donations</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card stat-card-2 text-white">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-num mt-2">{{ stats.pending }}</div>
+        <div class="stat-label">Pending</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card stat-card-3 text-white">
+        <div class="stat-icon">✅</div>
+        <div class="stat-num mt-2">{{ stats.accepted }}</div>
+        <div class="stat-label">Accepted by NGOs</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card stat-card-4 text-white">
+        <div class="stat-icon">🏆</div>
+        <div class="stat-num mt-2">{{ stats.completed }}</div>
+        <div class="stat-label">Completed</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DONATIONS TABLE -->
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="d-flex justify-content-between align-items-center p-4 pb-3">
+        <h5 class="fw-700 mb-0"><i class="bi bi-list-ul me-2 text-primary"></i>My Donations</h5>
+        <a href="{% url 'add_donation' %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus me-1"></i>Add More</a>
+      </div>
+      {% if donations %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th class="ps-4">Food</th>
+              <th>Type</th>
+              <th>Quantity</th>
+              <th>Location</th>
+              <th>Expiry</th>
+              <th>Status</th>
+              <th class="text-end pe-4">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for donation in donations %}
+            <tr>
+              <td class="ps-4">
+                <div class="fw-600">{{ donation.title }}</div>
+                <small class="text-muted">{{ donation.created_at|date:"d M Y" }}</small>
+              </td>
+              <td><span style="font-size:0.8rem;background:#f8f9fa;padding:3px 8px;border-radius:6px;">{{ donation.get_food_type_display }}</span></td>
+              <td>{{ donation.display_quantity }}</td>
+              <td><i class="bi bi-geo-alt text-primary me-1"></i>{{ donation.city }}</td>
+              <td><small class="text-muted">{{ donation.expiry_time|date:"d M, H:i" }}</small></td>
+              <td>
+                <span class="status-pill badge-{{ donation.status }}">
+                  {% if donation.status == 'pending' %}⏳{% elif donation.status == 'accepted' %}✅{% elif donation.status == 'picked' %}🚗{% elif donation.status == 'completed' %}🏆{% elif donation.status == 'expired' %}⌛{% else %}❌{% endif %}
+                  {{ donation.get_status_display }}
+                </span>
+              </td>
+              <td class="text-end pe-4">
+                <div class="d-flex gap-1 justify-content-end">
+                  <a href="{% url 'donation_detail' donation.pk %}" class="btn btn-sm btn-outline-secondary" title="View"><i class="bi bi-eye"></i></a>
+                  {% if donation.status == 'pending' %}
+                    <a href="{% url 'edit_donation' donation.pk %}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="{% url 'cancel_donation' donation.pk %}" class="btn btn-sm btn-outline-danger" title="Cancel" onclick="return confirm('Cancel this donation?')"><i class="bi bi-x-circle"></i></a>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="text-center py-5">
+        <div style="font-size:4rem;">🍱</div>
+        <h5 class="fw-700 mt-3">No donations yet</h5>
+        <p class="text-muted">Start by adding your first food donation!</p>
+        <a href="{% url 'add_donation' %}" class="btn btn-primary px-4">Add Donation</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

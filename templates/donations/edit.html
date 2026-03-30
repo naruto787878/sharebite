@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Edit Donation — ShareBite{% endblock %}
+{% block extra_css %}
+<style>
+  .form-section { background:#fff; border-radius:16px; box-shadow:var(--shadow); padding:2rem; margin-bottom:1.5rem; }
+  .form-section-title { font-size:1rem; font-weight:700; color:var(--primary); margin-bottom:1.2rem; padding-bottom:0.75rem; border-bottom:2px solid #fff3ee; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1><i class="bi bi-pencil-fill me-2"></i>Edit Donation</h1>
+    <p class="mb-0" style="opacity:0.75;">Update: {{ donation.title }}</p>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-section">
+          <div class="form-section-title">🍱 Food Information</div>
+          <div class="row g-3">
+            <div class="col-12"><label class="form-label">Title</label>{{ form.title }}</div>
+            <div class="col-md-6"><label class="form-label">Food Type</label>{{ form.food_type }}</div>
+            <div class="col-md-3"><label class="form-label">Quantity</label>{{ form.quantity }}</div>
+            <div class="col-md-3"><label class="form-label">Unit</label>{{ form.quantity_unit }}</div>
+            <div class="col-12"><label class="form-label">Description</label>{{ form.description }}</div>
+            <div class="col-md-6"><label class="form-label">Expiry Time</label>{{ form.expiry_time }}</div>
+            <div class="col-md-6"><label class="form-label">Pickup Deadline</label>{{ form.pickup_deadline }}</div>
+            <div class="col-12"><label class="form-label">Food Image</label>{{ form.image }}
+              {% if donation.image %}<small class="text-muted">Current: <a href="{{ donation.image.url }}" target="_blank">View image</a></small>{% endif %}
+            </div>
+            <div class="col-12">
+              <div class="form-check">{{ form.is_refrigerated }}<label class="form-check-label" for="{{ form.is_refrigerated.id_for_label }}">🧊 Needs refrigeration</label></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-section">
+          <div class="form-section-title">📍 Pickup Location</div>
+          <div class="row g-3">
+            <div class="col-12"><label class="form-label">Address</label>{{ form.address }}</div>
+            <div class="col-md-4"><label class="form-label">City</label>{{ form.city }}</div>
+            <div class="col-md-4"><label class="form-label">State</label>{{ form.state }}</div>
+            <div class="col-md-4"><label class="form-label">Pincode</label>{{ form.pincode }}</div>
+            {{ form.latitude }}{{ form.longitude }}
+          </div>
+        </div>
+        <div class="form-section">
+          <div class="form-section-title">ℹ️ Additional Info</div>
+          <div class="row g-3">
+            <div class="col-12"><label class="form-label">Allergen Info</label>{{ form.allergen_info }}</div>
+            <div class="col-12"><label class="form-label">Serving Notes</label>{{ form.serving_size_notes }}</div>
+          </div>
+        </div>
+        <div class="d-flex gap-3">
+          <button type="submit" class="btn btn-primary px-5 py-2 fw-700"><i class="bi bi-check-circle me-2"></i>Save Changes</button>
+          <a href="{% url 'donor_dashboard' %}" class="btn btn-outline-secondary px-4 fw-600">Cancel</a>
+        </div>
+        {% if form.errors %}
+        <div class="alert alert-danger mt-3 border-0" style="border-radius:12px;">
+          <strong>Please fix:</strong>
+          {% for field in form %}{% for error in field.errors %}<div>• {{ field.label }}: {{ error }}</div>{% endfor %}{% endfor %}
+        </div>
+        {% endif %}
+      </form>
+    </div>
+    <div class="col-lg-4">
+      <div class="card p-4" style="border-left:4px solid var(--primary);">
+        <h6 class="fw-700 mb-2">⚠️ Editing Locked After Acceptance</h6>
+        <p class="text-muted mb-0" style="font-size:0.875rem;">Once an NGO accepts this donation, you won't be able to edit it. Make sure details are accurate!</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

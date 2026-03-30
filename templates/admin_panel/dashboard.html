@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — ShareBite{% endblock %}
+{% block extra_css %}
+<style>
+  .stat-card-1{--c1:#ff6b35;--c2:#ff9a56}
+  .stat-card-2{--c1:#667eea;--c2:#764ba2}
+  .stat-card-3{--c1:#11998e;--c2:#38ef7d}
+  .stat-card-4{--c1:#f093fb;--c2:#f5576c}
+  .stat-card-5{--c1:#4facfe;--c2:#00f2fe}
+  .stat-card-6{--c1:#fa709a;--c2:#fee140}
+  .stat-card-7{--c1:#a18cd1;--c2:#fbc2eb}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div>
+        <h1><i class="bi bi-shield-fill me-2"></i>Admin Dashboard</h1>
+        <p class="mb-0" style="opacity:0.75;">Full system overview and management</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="/admin/" class="btn btn-outline-light fw-600"><i class="bi bi-gear-fill me-1"></i>Django Admin</a>
+        <a href="{% url 'api_analytics' %}" class="btn btn-primary fw-600"><i class="bi bi-graph-up me-1"></i>API Analytics</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <!-- STATS GRID -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl-3">
+      <div class="stat-card stat-card-1"><div class="stat-icon">👥</div><div class="stat-num mt-2">{{ stats.total_users }}</div><div class="stat-label">Total Users</div></div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+      <div class="stat-card stat-card-2"><div class="stat-icon">🍽️</div><div class="stat-num mt-2">{{ stats.total_donors }}</div><div class="stat-label">Donors</div></div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+      <div class="stat-card stat-card-3"><div class="stat-icon">🤝</div><div class="stat-num mt-2">{{ stats.total_ngos }}</div><div class="stat-label">NGOs</div></div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+      <div class="stat-card stat-card-4"><div class="stat-icon">🍱</div><div class="stat-num mt-2">{{ stats.total_donations }}</div><div class="stat-label">Total Donations</div></div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+      <div class="stat-card stat-card-5"><div class="stat-icon">⏳</div><div class="stat-num mt-2">{{ stats.pending_donations }}</div><div class="stat-label">Pending</div></div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+      <div class="stat-card stat-card-6"><div class="stat-icon">🏆</div><div class="stat-num mt-2">{{ stats.completed_donations }}</div><div class="stat-label">Completed</div></div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+      <div class="stat-card stat-card-7"><div class="stat-icon">📋</div><div class="stat-num mt-2">{{ stats.total_requests }}</div><div class="stat-label">NGO Requests</div></div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+      <div class="stat-card" style="--c1:#2d3436;--c2:#636e72;">
+        <div class="stat-icon">✅</div>
+        <div class="stat-num mt-2">{% widthratio stats.completed_donations stats.total_donations 100 %}%</div>
+        <div class="stat-label">Completion Rate</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- RECENT DONATIONS -->
+    <div class="col-lg-7">
+      <div class="card">
+        <div class="card-body p-0">
+          <div class="d-flex justify-content-between align-items-center p-4 pb-3">
+            <h5 class="fw-700 mb-0"><i class="bi bi-clock-history me-2 text-primary"></i>Recent Donations</h5>
+            <a href="{% url 'donation_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th class="ps-4">Title</th>
+                  <th>Donor</th>
+                  <th>City</th>
+                  <th>Status</th>
+                  <th class="pe-4">Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for donation in recent_donations %}
+                <tr>
+                  <td class="ps-4">
+                    <a href="{% url 'donation_detail' donation.pk %}" class="fw-600 text-dark text-decoration-none">{{ donation.title|truncatechars:30 }}</a>
+                  </td>
+                  <td>{{ donation.donor.username }}</td>
+                  <td>{{ donation.city }}</td>
+                  <td>
+                    <span class="badge badge-{{ donation.status }}" style="font-size:0.72rem;padding:4px 8px;border-radius:8px;">{{ donation.get_status_display }}</span>
+                  </td>
+                  <td class="pe-4"><small class="text-muted">{{ donation.created_at|date:"d M" }}</small></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center py-4 text-muted">No donations yet</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECENT USERS -->
+    <div class="col-lg-5">
+      <div class="card">
+        <div class="card-body p-0">
+          <div class="d-flex justify-content-between align-items-center p-4 pb-3">
+            <h5 class="fw-700 mb-0"><i class="bi bi-people-fill me-2 text-success"></i>Recent Users</h5>
+            <a href="/admin/users/user/" class="btn btn-sm btn-outline-success">Manage</a>
+          </div>
+          <div class="px-3 pb-3">
+            {% for u in recent_users %}
+            <div class="d-flex align-items-center gap-3 py-2 border-bottom">
+              <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--primary),#ff9a56);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:0.9rem;flex-shrink:0;">
+                {{ u.first_name|first|default:u.username|first|upper }}
+              </div>
+              <div class="flex-grow-1">
+                <div class="fw-600" style="font-size:0.875rem;">{{ u.get_full_name|default:u.username }}</div>
+                <small class="text-muted">{{ u.email|truncatechars:25 }}</small>
+              </div>
+              <span class="badge {% if u.role == 'donor' %}nav-badge-donor{% elif u.role == 'ngo' %}nav-badge-ngo{% else %}nav-badge-admin{% endif %}" style="font-size:0.7rem;">
+                {{ u.get_role_display }}
+              </span>
+            </div>
+            {% empty %}
+            <p class="text-muted text-center py-3">No users yet</p>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- QUICK ACTIONS -->
+      <div class="card p-4 mt-3">
+        <h6 class="fw-700 mb-3">⚡ Quick Actions</h6>
+        <div class="d-grid gap-2">
+          <a href="/admin/donations/donation/" class="btn btn-outline-primary btn-sm text-start"><i class="bi bi-box-seam me-2"></i>Manage All Donations</a>
+          <a href="/admin/users/user/" class="btn btn-outline-success btn-sm text-start"><i class="bi bi-people me-2"></i>Manage Users</a>
+          <a href="/admin/ngo/donationrequest/" class="btn btn-outline-info btn-sm text-start"><i class="bi bi-clipboard-check me-2"></i>Manage NGO Requests</a>
+          <a href="{% url 'api_analytics' %}" class="btn btn-outline-secondary btn-sm text-start"><i class="bi bi-graph-up-arrow me-2"></i>View API Analytics</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

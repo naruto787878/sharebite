@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Register — ShareBite{% endblock %}
+{% block extra_css %}
+<style>
+  .auth-wrapper { min-height: calc(100vh - 120px); display:flex; align-items:center; padding: 2rem 0; }
+  .auth-card { max-width: 560px; width:100%; margin: 0 auto; }
+  .auth-card .card-body { padding: 2.5rem; }
+  .auth-logo { font-size: 2.5rem; margin-bottom: 0.5rem; }
+  .role-card {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .role-card:hover { border-color: var(--primary); background: #fff8f5; }
+  .role-card input[type=radio] { display:none; }
+  .role-card.selected { border-color: var(--primary); background: #fff3ee; }
+  .role-card .role-icon { font-size: 2rem; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+  <div class="container">
+    <div class="auth-card">
+      <div class="card">
+        <div class="card-body">
+          <div class="text-center mb-4">
+            <div class="auth-logo">🍱</div>
+            <h2 class="fw-800">Join ShareBite</h2>
+            <p class="text-muted">Create your free account and start making a difference</p>
+          </div>
+
+          <!-- Role Selector -->
+          <p class="form-label fw-600 mb-2">I want to join as a:</p>
+          <div class="row g-2 mb-4" id="roleSelector">
+            <div class="col-6">
+              <label class="role-card" id="role-donor-card">
+                <div class="role-icon">🍽️</div>
+                <div class="fw-700 mt-1">Donor</div>
+                <small class="text-muted">Restaurant / Individual</small>
+              </label>
+            </div>
+            <div class="col-6">
+              <label class="role-card" id="role-ngo-card">
+                <div class="role-icon">🤝</div>
+                <div class="fw-700 mt-1">NGO / Volunteer</div>
+                <small class="text-muted">Collect & distribute food</small>
+              </label>
+            </div>
+          </div>
+
+          <form method="post">
+            {% csrf_token %}
+            <div class="row g-3">
+              {% for field in form %}
+                <div class="{% if field.name in 'first_name,last_name,username,email' %}col-6{% else %}col-12{% endif %}">
+                  <label class="form-label">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                  {{ field }}
+                  {% if field.errors %}
+                    <div class="text-danger mt-1" style="font-size:0.82rem;">{{ field.errors.0 }}</div>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-700 fs-6 mt-3">
+              <i class="bi bi-person-plus-fill me-2"></i>Create Free Account
+            </button>
+            <p class="text-center mt-3 text-muted mb-0" style="font-size:0.8rem;">
+              By registering you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+            </p>
+          </form>
+
+          <hr>
+          <p class="text-center mb-0 text-muted" style="font-size:0.875rem;">Already have an account? <a href="{% url 'login' %}" class="text-primary fw-600">Sign in →</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+// Role card visual selection
+document.querySelectorAll('.role-card').forEach(card => {
+  card.addEventListener('click', function() {
+    document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+    this.classList.add('selected');
+    const role = this.id === 'role-donor-card' ? 'donor' : 'ngo';
+    const roleField = document.querySelector('select[name="role"]');
+    if (roleField) roleField.value = role;
+    // Show/hide org field
+    const orgRow = document.querySelector('input[name="organization_name"]')?.closest('.col-12');
+    if (orgRow) orgRow.style.display = role === 'ngo' ? 'block' : 'none';
+  });
+});
+// Init
+document.getElementById('role-donor-card').click();
+</script>
+{% endblock %}

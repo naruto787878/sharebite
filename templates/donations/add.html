@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% block title %}Add Donation — ShareBite{% endblock %}
+{% block extra_css %}
+<style>
+  .form-section { background:#fff; border-radius:16px; box-shadow:var(--shadow); padding:2rem; margin-bottom:1.5rem; }
+  .form-section-title { font-size:1rem; font-weight:700; color:var(--primary); margin-bottom:1.2rem; padding-bottom:0.75rem; border-bottom:2px solid #fff3ee; }
+  #map-preview { height:200px; border-radius:12px; overflow:hidden; background:#e9ecef; display:flex;align-items:center;justify-content:center;color:#999; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1><i class="bi bi-plus-circle-fill me-2"></i>Add Food Donation</h1>
+    <p class="mb-0" style="opacity:0.75;">Fill in the details below — nearby NGOs will be notified instantly!</p>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="form-section">
+          <div class="form-section-title">🍱 Food Information</div>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Donation Title <span class="text-danger">*</span></label>
+              {{ form.title }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Food Type <span class="text-danger">*</span></label>
+              {{ form.food_type }}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Quantity <span class="text-danger">*</span></label>
+              {{ form.quantity }}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Unit <span class="text-danger">*</span></label>
+              {{ form.quantity_unit }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Description</label>
+              {{ form.description }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Expiry Date & Time <span class="text-danger">*</span></label>
+              {{ form.expiry_time }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Pickup Deadline</label>
+              {{ form.pickup_deadline }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Food Image</label>
+              {{ form.image }}
+              <small class="text-muted">A photo increases pickup probability by 3x!</small>
+            </div>
+            <div class="col-12">
+              <div class="form-check">
+                {{ form.is_refrigerated }}
+                <label class="form-check-label" for="{{ form.is_refrigerated.id_for_label }}">
+                  🧊 This food is refrigerated / needs cold storage
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">📍 Pickup Location</div>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Full Address <span class="text-danger">*</span></label>
+              {{ form.address }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">City <span class="text-danger">*</span></label>
+              {{ form.city }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">State <span class="text-danger">*</span></label>
+              {{ form.state }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Pincode <span class="text-danger">*</span></label>
+              {{ form.pincode }}
+            </div>
+            {{ form.latitude }}
+            {{ form.longitude }}
+            <div class="col-12">
+              <button type="button" class="btn btn-outline-primary btn-sm" onclick="detectLocation()">
+                <i class="bi bi-geo-alt-fill me-1"></i>Auto-detect My Location
+              </button>
+              <small class="text-muted ms-2" id="gps-status"></small>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">ℹ️ Additional Info</div>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Allergen Information</label>
+              {{ form.allergen_info }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Serving Notes</label>
+              {{ form.serving_size_notes }}
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-3">
+          <button type="submit" class="btn btn-primary px-5 py-2 fw-700 fs-6">
+            <i class="bi bi-heart-fill me-2"></i>Submit Donation
+          </button>
+          <a href="{% url 'donor_dashboard' %}" class="btn btn-outline-secondary px-4 py-2 fw-600">Cancel</a>
+        </div>
+
+        {% if form.errors %}
+        <div class="alert alert-danger mt-3 border-0" style="border-radius:12px;">
+          <strong>Please fix:</strong>
+          {% for field in form %}{% for error in field.errors %}<div>• {{ field.label }}: {{ error }}</div>{% endfor %}{% endfor %}
+          {% for error in form.non_field_errors %}<div>• {{ error }}</div>{% endfor %}
+        </div>
+        {% endif %}
+      </form>
+    </div>
+
+    <!-- SIDEBAR TIPS -->
+    <div class="col-lg-4">
+      <div class="card p-4" style="background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;">
+        <h6 class="fw-700 mb-3">💡 Donation Tips</h6>
+        <ul class="list-unstyled mb-0" style="font-size:0.875rem;line-height:1.8;">
+          <li>✅ Be accurate with expiry time</li>
+          <li>✅ Add a clear food photo</li>
+          <li>✅ Mention allergens (nuts, gluten, dairy)</li>
+          <li>✅ Set a realistic pickup deadline</li>
+          <li>✅ Ensure food is safely stored</li>
+          <li>❌ Don't donate expired or spoiled food</li>
+          <li>❌ Don't donate food you wouldn't eat yourself</li>
+        </ul>
+      </div>
+      <div class="card p-4 mt-3">
+        <h6 class="fw-700 mb-2">🛡️ Food Safety Reminder</h6>
+        <p style="font-size:0.82rem;color:var(--text-muted);">
+          Cooked food should be consumed within <strong>2–4 hours</strong> of preparation if not refrigerated.
+          Always label with allergen information to protect recipients.
+        </p>
+        <a href="#" onclick="toggleChat();return false;" class="btn btn-outline-primary btn-sm w-100">
+          <i class="bi bi-robot me-1"></i>Ask AI for Safety Tips
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function detectLocation() {
+  const status = document.getElementById('gps-status');
+  if (!navigator.geolocation) {
+    status.textContent = '⚠️ Geolocation not supported.';
+    return;
+  }
+  status.textContent = '📍 Detecting location...';
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      document.querySelector('input[name="latitude"]').value = pos.coords.latitude.toFixed(6);
+      document.querySelector('input[name="longitude"]').value = pos.coords.longitude.toFixed(6);
+      status.textContent = `✅ Location detected (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)})`;
+    },
+    err => { status.textContent = '❌ Could not detect location. Please enter manually.'; }
+  );
+}
+</script>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% block title %}{{ donation.title }} — ShareBite{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb" style="--bs-breadcrumb-divider-color:rgba(255,255,255,0.5);">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}" style="color:rgba(255,255,255,0.7);">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'donation_list' %}" style="color:rgba(255,255,255,0.7);">Donations</a></li>
+        <li class="breadcrumb-item active text-white">{{ donation.title }}</li>
+      </ol>
+    </nav>
+    <h1>{{ donation.title }}</h1>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card overflow-hidden">
+        {% if donation.image %}
+          <img src="{{ donation.image.url }}" alt="{{ donation.title }}" style="width:100%;max-height:380px;object-fit:cover;">
+        {% else %}
+          <div style="height:240px;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;font-size:7rem;">
+            {% if donation.food_type == 'cooked' %}🍛{% elif donation.food_type == 'fruits' %}🍎{% elif donation.food_type == 'bakery' %}🥖{% elif donation.food_type == 'dairy' %}🥛{% else %}🍱{% endif %}
+          </div>
+        {% endif %}
+        <div class="card-body p-4">
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="badge" style="background:#fff3e0;color:#e65100;font-size:0.8rem;padding:6px 12px;border-radius:8px;">{{ donation.get_food_type_display }}</span>
+            <span class="badge badge-{{ donation.status }}" style="font-size:0.8rem;padding:6px 12px;border-radius:8px;">{{ donation.get_status_display }}</span>
+            {% if donation.is_refrigerated %}<span class="badge" style="background:#e3f2fd;color:#1565c0;font-size:0.8rem;padding:6px 12px;border-radius:8px;">🧊 Refrigerated</span>{% endif %}
+          </div>
+          {% if donation.description %}
+          <p class="text-muted">{{ donation.description }}</p>
+          {% endif %}
+          <div class="row g-3 mt-1">
+            <div class="col-6">
+              <div style="background:#f8f9ff;border-radius:12px;padding:1rem;text-align:center;">
+                <div style="font-size:1.5rem;">🥡</div>
+                <div class="fw-700 mt-1">{{ donation.display_quantity }}</div>
+                <small class="text-muted">Quantity</small>
+              </div>
+            </div>
+            <div class="col-6">
+              <div style="background:#f8f9ff;border-radius:12px;padding:1rem;text-align:center;">
+                <div style="font-size:1.5rem;">⏰</div>
+                <div class="fw-700 mt-1" style="font-size:0.9rem;">{{ donation.expiry_time|date:"d M, H:i" }}</div>
+                <small class="text-muted">Expires</small>
+              </div>
+            </div>
+          </div>
+          {% if donation.allergen_info %}
+          <div class="alert border-0 mt-3" style="background:#fff3cd;border-radius:12px;">
+            <strong>⚠️ Allergens:</strong> {{ donation.allergen_info }}
+          </div>
+          {% endif %}
+          {% if donation.serving_size_notes %}
+          <p class="text-muted mt-2"><strong>Notes:</strong> {{ donation.serving_size_notes }}</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <!-- DONOR INFO -->
+      <div class="card p-4 mb-3">
+        <h6 class="fw-700 mb-3"><i class="bi bi-person-circle me-2 text-primary"></i>Donor Information</h6>
+        <div class="d-flex align-items-center gap-3">
+          <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--primary),#ff9a56);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:1.2rem;">
+            {{ donation.donor.first_name|first|default:donation.donor.username|first|upper }}
+          </div>
+          <div>
+            <div class="fw-700">{{ donation.donor.get_full_name|default:donation.donor.username }}</div>
+            <small class="text-muted">{{ donation.donor.city|default:"Location not specified" }}</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOCATION -->
+      <div class="card p-4 mb-3">
+        <h6 class="fw-700 mb-3"><i class="bi bi-geo-alt-fill me-2 text-danger"></i>Pickup Location</h6>
+        <p class="mb-2">{{ donation.address }}</p>
+        <p class="mb-2 text-muted">{{ donation.city }}, {{ donation.state }} - {{ donation.pincode }}</p>
+        {% if donation.latitude and donation.longitude %}
+        <a href="https://www.google.com/maps?q={{ donation.latitude }},{{ donation.longitude }}" target="_blank" class="btn btn-outline-primary btn-sm w-100 mt-2">
+          <i class="bi bi-map me-1"></i>Open in Google Maps
+        </a>
+        {% endif %}
+      </div>
+
+      <!-- ACTIONS -->
+      {% if user.is_authenticated %}
+        {% if user.is_ngo and donation.status == 'pending' %}
+        <div class="card p-4">
+          <h6 class="fw-700 mb-3">🤝 Accept This Donation</h6>
+          <form method="post" action="{% url 'accept_donation' donation.pk %}">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label fw-600">Message (optional)</label>
+              <textarea name="message" class="form-control" rows="2" placeholder="We'll pick up by 5 PM..."></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-600">Estimated Pickup Time</label>
+              <input type="datetime-local" name="estimated_pickup_time" class="form-control">
+            </div>
+            <button type="submit" class="btn btn-success w-100 fw-700 py-2">
+              <i class="bi bi-check-circle-fill me-2"></i>Accept Donation
+            </button>
+          </form>
+        </div>
+        {% elif user.is_donor and donation.donor == user %}
+        <div class="card p-4">
+          <h6 class="fw-700 mb-3">⚙️ Manage</h6>
+          {% if donation.status == 'pending' %}
+          <div class="d-grid gap-2">
+            <a href="{% url 'edit_donation' donation.pk %}" class="btn btn-outline-primary fw-600"><i class="bi bi-pencil me-1"></i>Edit Donation</a>
+            <a href="{% url 'cancel_donation' donation.pk %}" class="btn btn-outline-danger fw-600" onclick="return confirm('Cancel this donation?')"><i class="bi bi-x-circle me-1"></i>Cancel</a>
+          </div>
+          {% else %}
+          <p class="text-muted mb-0">Status: <strong>{{ donation.get_status_display }}</strong></p>
+          {% endif %}
+        </div>
+        {% endif %}
+      {% else %}
+      <div class="card p-4 text-center">
+        <div style="font-size:2.5rem;">🤝</div>
+        <h6 class="fw-700 mt-2">Want to collect this food?</h6>
+        <p class="text-muted small">Login as NGO/Volunteer to accept donations.</p>
+        <a href="{% url 'login' %}" class="btn btn-primary fw-600 w-100">Login / Register</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

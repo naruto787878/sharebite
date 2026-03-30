@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}ShareBite — Share Food, Spread Love{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍱</text></svg>" />
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  {% block extra_css %}{% endblock %}
+  <style>
+    :root {
+      --primary: #ff6b35;
+      --primary-dark: #e85d2f;
+      --secondary: #2ecc71;
+      --dark: #1a1a2e;
+      --light-bg: #f8f9ff;
+      --card-bg: #ffffff;
+      --text-muted: #6c757d;
+      --border: #e9ecef;
+      --shadow: 0 4px 24px rgba(0,0,0,0.08);
+      --shadow-hover: 0 8px 32px rgba(0,0,0,0.14);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--light-bg);
+      color: #212529;
+      min-height: 100vh;
+    }
+    /* ── NAVBAR ── */
+    .navbar {
+      background: var(--dark) !important;
+      padding: 0.85rem 0;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+    }
+    .navbar-brand {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #fff !important;
+      letter-spacing: -0.5px;
+    }
+    .navbar-brand span { color: var(--primary); }
+    .nav-link {
+      color: rgba(255,255,255,0.8) !important;
+      font-weight: 500;
+      transition: color 0.2s;
+      padding: 0.4rem 0.85rem !important;
+      border-radius: 8px;
+    }
+    .nav-link:hover, .nav-link.active { color: #fff !important; background: rgba(255,255,255,0.1); }
+    .nav-badge {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 20px;
+      font-weight: 600;
+      margin-left: 4px;
+    }
+    .nav-badge-donor { background: var(--primary); color: #fff; }
+    .nav-badge-ngo { background: var(--secondary); color: #fff; }
+    .nav-badge-admin { background: #9b59b6; color: #fff; }
+    .btn-nav-cta {
+      background: var(--primary);
+      color: #fff !important;
+      border-radius: 10px;
+      font-weight: 600;
+      padding: 0.4rem 1.1rem !important;
+    }
+    .btn-nav-cta:hover { background: var(--primary-dark); }
+
+    /* ── CARDS ── */
+    .card {
+      border: none;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .card:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+
+    /* ── BADGES ── */
+    .badge-pending { background: #fff3cd; color: #856404; }
+    .badge-accepted { background: #cff4fc; color: #055160; }
+    .badge-picked { background: #d1ecf1; color: #0c5460; }
+    .badge-completed { background: #d4edda; color: #155724; }
+    .badge-expired { background: #f8d7da; color: #721c24; }
+    .badge-cancelled { background: #e2e3e5; color: #383d41; }
+
+    /* ── BUTTONS ── */
+    .btn-primary { background: var(--primary); border-color: var(--primary); border-radius: 10px; font-weight: 600; }
+    .btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+    .btn-success { border-radius: 10px; font-weight: 600; }
+    .btn-outline-primary { border-color: var(--primary); color: var(--primary); border-radius: 10px; font-weight: 600; }
+    .btn-outline-primary:hover { background: var(--primary); color: #fff; }
+
+    /* ── STAT CARDS ── */
+    .stat-card {
+      background: linear-gradient(135deg, var(--c1), var(--c2));
+      border-radius: var(--radius);
+      color: #fff;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+    .stat-card .stat-icon { font-size: 2.5rem; opacity: 0.8; }
+    .stat-card .stat-num { font-size: 2.2rem; font-weight: 800; line-height: 1; }
+    .stat-card .stat-label { font-size: 0.85rem; opacity: 0.85; margin-top: 4px; }
+
+    /* ── MESSAGES ── */
+    .messages-container { position: fixed; top: 72px; right: 20px; z-index: 1200; width: 340px; }
+    .alert { border-radius: 12px; border: none; box-shadow: var(--shadow); font-weight: 500; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark);
+      color: rgba(255,255,255,0.7);
+      padding: 2.5rem 0 1.5rem;
+      margin-top: 4rem;
+    }
+    footer a { color: var(--primary); text-decoration: none; }
+
+    /* ── AI CHAT WIDGET ── */
+    #chat-fab {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), #ff9a56);
+      color: #fff;
+      border: none;
+      font-size: 1.6rem;
+      box-shadow: 0 4px 20px rgba(255,107,53,0.45);
+      cursor: pointer;
+      z-index: 1300;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    #chat-fab:hover { transform: scale(1.1); box-shadow: 0 6px 28px rgba(255,107,53,0.6); }
+    #chat-widget {
+      position: fixed;
+      bottom: 100px;
+      right: 28px;
+      width: 360px;
+      max-height: 520px;
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+      z-index: 1300;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #chat-widget.open { display: flex; }
+    .chat-header {
+      background: linear-gradient(135deg, var(--primary), #ff9a56);
+      color: #fff;
+      padding: 1rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .chat-header h6 { margin: 0; font-weight: 700; font-size: 1rem; }
+    .chat-header small { opacity: 0.85; font-size: 0.75rem; }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 340px;
+    }
+    .chat-bubble {
+      max-width: 82%;
+      padding: 0.65rem 0.9rem;
+      border-radius: 14px;
+      font-size: 0.875rem;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .chat-bubble.user {
+      background: var(--primary);
+      color: #fff;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-bubble.bot {
+      background: #f1f3f5;
+      color: #212529;
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+    .chat-bubble.typing { color: #999; font-style: italic; }
+    .chat-input-area {
+      padding: 0.8rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+    .chat-input-area input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.875rem;
+      outline: none;
+    }
+    .chat-input-area input:focus { border-color: var(--primary); }
+    .chat-send-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.5rem 0.9rem;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .chat-send-btn:hover { background: var(--primary-dark); }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      background: linear-gradient(135deg, var(--dark) 0%, #16213e 100%);
+      color: #fff;
+      padding: 2.5rem 0;
+      margin-bottom: 2rem;
+    }
+    .page-header h1 { font-weight: 800; font-size: 1.9rem; }
+
+    /* ── TABLE ── */
+    .table { border-radius: var(--radius); overflow: hidden; }
+    .table thead th { background: #f8f9fa; border: none; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* ── FORM ── */
+    .form-control, .form-select { border-radius: 10px; border: 1.5px solid var(--border); padding: 0.6rem 0.9rem; }
+    .form-control:focus, .form-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255,107,53,0.12); }
+    .form-label { font-weight: 600; font-size: 0.875rem; margin-bottom: 0.35rem; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+
+    @media (max-width: 576px) {
+      #chat-widget { width: calc(100vw - 40px); right: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'home' %}">🍱 Share<span>Bite</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span style="color:#fff;"><i class="bi bi-list" style="font-size:1.5rem;"></i></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="{% url 'home' %}"><i class="bi bi-house-fill me-1"></i>Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'donation_list' %}"><i class="bi bi-grid-fill me-1"></i>Donations</a></li>
+        {% if user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a></li>
+          {% if user.is_donor %}
+            <li class="nav-item"><a class="nav-link btn-nav-cta ms-1" href="{% url 'add_donation' %}"><i class="bi bi-plus-circle-fill me-1"></i>Donate Food</a></li>
+          {% endif %}
+        {% endif %}
+      </ul>
+      <ul class="navbar-nav align-items-center">
+        {% if user.is_authenticated %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
+              <i class="bi bi-person-circle" style="font-size:1.2rem;"></i>
+              {{ user.get_full_name|default:user.username }}
+              {% if user.role == 'donor' %}<span class="nav-badge nav-badge-donor">Donor</span>
+              {% elif user.role == 'ngo' %}<span class="nav-badge nav-badge-ngo">NGO</span>
+              {% else %}<span class="nav-badge nav-badge-admin">Admin</span>
+              {% endif %}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end" style="border-radius:12px;border:none;box-shadow:var(--shadow-hover);">
+              <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="bi bi-person me-2"></i>Profile</a></li>
+              <li><a class="dropdown-item" href="{% url 'dashboard' %}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+            </ul>
+          </li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right me-1"></i>Login</a></li>
+          <li class="nav-item"><a class="nav-link btn-nav-cta ms-1" href="{% url 'register' %}"><i class="bi bi-person-plus-fill me-1"></i>Sign Up</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ── MESSAGES ── -->
+{% if messages %}
+<div class="messages-container">
+  {% for message in messages %}
+  <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+    {{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- ── MAIN CONTENT ── -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <h5 class="text-white fw-700 mb-3">🍱 ShareBite</h5>
+        <p style="font-size:0.875rem;">Connecting food donors with NGOs to reduce waste and feed communities. Every meal shared is a life touched.</p>
+      </div>
+      <div class="col-md-2">
+        <h6 class="text-white fw-600 mb-3">Platform</h6>
+        <ul class="list-unstyled" style="font-size:0.875rem;">
+          <li class="mb-1"><a href="{% url 'home' %}">Home</a></li>
+          <li class="mb-1"><a href="{% url 'donation_list' %}">Browse Donations</a></li>
+          <li class="mb-1"><a href="{% url 'register' %}">Register</a></li>
+        </ul>
+      </div>
+      <div class="col-md-3">
+        <h6 class="text-white fw-600 mb-3">Quick Stats</h6>
+        <p style="font-size:0.875rem;">🍛 Reducing food waste one meal at a time.<br>🤝 Donors + NGOs working together.<br>🌍 Building food-secure communities.</p>
+      </div>
+      <div class="col-md-3">
+        <h6 class="text-white fw-600 mb-3">Contact</h6>
+        <p style="font-size:0.875rem;">
+          <i class="bi bi-envelope me-2"></i>hello@sharebite.org<br>
+          <i class="bi bi-telephone me-2"></i>+91 98765 43210<br>
+          <i class="bi bi-geo-alt me-2"></i>Bengaluru, India
+        </p>
+      </div>
+    </div>
+    <hr style="border-color:rgba(255,255,255,0.1);margin:1.5rem 0 1rem;">
+    <p class="text-center mb-0" style="font-size:0.8rem;">© 2026 ShareBite. Built with ❤️ to fight hunger. | Powered by Django + Gemini AI</p>
+  </div>
+</footer>
+
+<!-- ── AI CHAT WIDGET ── -->
+<button id="chat-fab" onclick="toggleChat()" title="Ask AI Assistant">🤖</button>
+
+<div id="chat-widget">
+  <div class="chat-header">
+    <div>🤖</div>
+    <div>
+      <h6>ShareBite Assistant</h6>
+      <small>Powered by Gemini AI · Always here to help</small>
+    </div>
+    <button onclick="toggleChat()" style="background:none;border:none;color:#fff;margin-left:auto;font-size:1.2rem;cursor:pointer;">✕</button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="chat-bubble bot">
+      👋 Hi! I'm your <strong>ShareBite AI Assistant</strong>!<br><br>
+      I can help you with donating food, safety guidelines, platform navigation, and more. What's on your mind?
+    </div>
+  </div>
+  <div class="chat-input-area">
+    <input type="text" id="chatInput" placeholder="Ask me anything..." onkeypress="handleChatKey(event)" maxlength="500" />
+    <button class="chat-send-btn" onclick="sendChatMessage()"><i class="bi bi-send-fill"></i></button>
+  </div>
+</div>
+
+<!-- ── SCRIPTS ── -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+<script>
+  // ── Chat Widget ──
+  let chatHistory = [];
+  function toggleChat() {
+    const w = document.getElementById('chat-widget');
+    w.classList.toggle('open');
+    if (w.classList.contains('open')) {
+      document.getElementById('chatInput').focus();
+    }
+  }
+  function handleChatKey(e) {
+    if (e.key === 'Enter') sendChatMessage();
+  }
+  function sendChatMessage() {
+    const input = document.getElementById('chatInput');
+    const msg = input.value.trim();
+    if (!msg) return;
+    input.value = '';
+    appendBubble(msg, 'user');
+    chatHistory.push({ role: 'user', content: msg });
+
+    // Typing indicator
+    const typingId = appendBubble('Thinking...', 'bot typing');
+
+    fetch('/api/assistant/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: msg, history: chatHistory.slice(-6) })
+    })
+    .then(r => r.json())
+    .then(data => {
+      document.getElementById(typingId)?.remove();
+      const reply = data.response || data.error || 'Sorry, something went wrong.';
+      appendBubble(reply, 'bot');
+      chatHistory.push({ role: 'assistant', content: reply });
+    })
+    .catch(() => {
+      document.getElementById(typingId)?.remove();
+      appendBubble('⚠️ Connection error. Please try again.', 'bot');
+    });
+  }
+  function appendBubble(text, cls) {
+    const msgs = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    const id = 'bubble-' + Date.now();
+    div.id = id;
+    div.className = 'chat-bubble ' + cls;
+    // Simple markdown: **bold**
+    div.innerHTML = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+    return id;
+  }
+
+  // Auto-dismiss messages
+  setTimeout(() => {
+    document.querySelectorAll('.messages-container .alert').forEach(el => {
+      const bsAlert = bootstrap.Alert.getOrCreateInstance(el);
+      bsAlert.close();
+    });
+  }, 5000);
+</script>
+</body>
+</html>

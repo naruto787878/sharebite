@@ -1,0 +1,265 @@
+{% extends 'base.html' %}
+{% block title %}ShareBite — Share Food, Spread Love{% endblock %}
+
+{% block extra_css %}
+<style>
+  .hero {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    padding: 5rem 0 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='30'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero-title { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 900; color: #fff; line-height: 1.15; }
+  .hero-title span { color: var(--primary); }
+  .hero-subtitle { color: rgba(255,255,255,0.75); font-size: 1.1rem; max-width: 540px; }
+  .hero-emoji { font-size: clamp(5rem, 12vw, 9rem); line-height: 1; filter: drop-shadow(0 8px 24px rgba(0,0,0,0.3)); }
+  .hero-cta { padding: 0.8rem 2rem; font-size: 1.05rem; border-radius: 12px; font-weight: 700; }
+
+  .stats-bar {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 -4px 32px rgba(0,0,0,0.1);
+    margin-top: -2.5rem;
+    padding: 2rem;
+    position: relative;
+    z-index: 10;
+  }
+  .stat-item { text-align: center; }
+  .stat-item .num { font-size: 2.2rem; font-weight: 800; color: var(--primary); line-height: 1; }
+  .stat-item .lbl { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; margin-top: 4px; }
+
+  .section-title { font-size: 1.7rem; font-weight: 800; margin-bottom: 0.5rem; }
+  .section-subtitle { color: var(--text-muted); margin-bottom: 2rem; }
+
+  .how-step { display: flex; gap: 1.2rem; align-items: flex-start; }
+  .step-num {
+    min-width: 48px; height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), #ff9a56);
+    color: #fff; font-weight: 800; font-size: 1.2rem;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(255,107,53,0.35);
+  }
+
+  .donation-card { border-radius: 16px; overflow: hidden; }
+  .donation-card .card-img { height: 160px; object-fit: cover; background: linear-gradient(135deg,#f093fb,#f5576c); }
+  .donation-card .card-img-placeholder {
+    height: 160px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex; align-items: center; justify-content: center; font-size: 3.5rem;
+  }
+  .food-type-badge { font-size: 0.72rem; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: #fff3e0; color: #e65100; }
+  .expiry-chip { font-size: 0.72rem; color: var(--text-muted); }
+
+  .cta-banner {
+    background: linear-gradient(135deg, var(--primary) 0%, #ff9a56 100%);
+    border-radius: 24px;
+    padding: 3rem;
+    color: #fff;
+    text-align: center;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+<section class="hero">
+  <div class="container position-relative">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-6">
+        <h1 class="hero-title">Share Food.<br><span>End Hunger.</span><br>One Meal at a Time.</h1>
+        <p class="hero-subtitle mt-3">ShareBite connects surplus food from restaurants & homes with NGOs and volunteers. Real-time tracking, AI assistant, and zero food waste.</p>
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          <a href="{% url 'register' %}" class="btn btn-primary hero-cta"><i class="bi bi-heart-fill me-2"></i>Start Donating</a>
+          <a href="{% url 'donation_list' %}" class="btn hero-cta" style="background:rgba(255,255,255,0.15);color:#fff;border:2px solid rgba(255,255,255,0.3);">
+            <i class="bi bi-search me-2"></i>Browse Donations
+          </a>
+        </div>
+        <p class="mt-3" style="color:rgba(255,255,255,0.5);font-size:0.85rem;"><i class="bi bi-shield-check me-1"></i>Free to use · No ads · 100% for the community</p>
+      </div>
+      <div class="col-lg-6 text-center">
+        <div class="hero-emoji">🍱🤝🌍</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<div class="container">
+  <div class="stats-bar">
+    <div class="row g-3">
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <div class="num">{{ stats.total_donations }}+</div>
+          <div class="lbl">Total Donations</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <div class="num">{{ stats.completed }}+</div>
+          <div class="lbl">Meals Delivered</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <div class="num">{{ stats.active }}+</div>
+          <div class="lbl">Active Listings</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <div class="num">{{ stats.donors }}+</div>
+          <div class="lbl">Donors & NGOs</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="py-5 mt-3">
+  <div class="container">
+    <div class="text-center">
+      <h2 class="section-title">How ShareBite Works</h2>
+      <p class="section-subtitle">Three simple steps to make a difference</p>
+    </div>
+    <div class="row g-4 mt-2">
+      <div class="col-md-4">
+        <div class="card p-4">
+          <div class="how-step">
+            <div class="step-num">1</div>
+            <div>
+              <h5 class="fw-700">Register & Set Role</h5>
+              <p class="text-muted mb-0">Sign up as a <strong>Donor</strong> (restaurant/individual) or <strong>NGO/Volunteer</strong>. Takes less than 2 minutes.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card p-4">
+          <div class="how-step">
+            <div class="step-num">2</div>
+            <div>
+              <h5 class="fw-700">List or Browse Food</h5>
+              <p class="text-muted mb-0">Donors post surplus food with details. NGOs browse nearby listings and accept what they can collect.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card p-4">
+          <div class="how-step">
+            <div class="step-num">3</div>
+            <div>
+              <h5 class="fw-700">Pick Up & Deliver</h5>
+              <p class="text-muted mb-0">NGO picks up food, marks it collected, and delivers to people in need. Track everything in real time!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RECENT DONATIONS -->
+{% if donations %}
+<section class="py-4">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h2 class="section-title">Available Now</h2>
+        <p class="section-subtitle mb-0">Fresh donations waiting for pickup</p>
+      </div>
+      <a href="{% url 'donation_list' %}" class="btn btn-outline-primary">View All <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-3">
+      {% for donation in donations %}
+      <div class="col-sm-6 col-lg-4">
+        <div class="card donation-card h-100">
+          {% if donation.image %}
+            <img src="{{ donation.image.url }}" class="card-img" alt="{{ donation.title }}" style="height:160px;object-fit:cover;">
+          {% else %}
+            <div class="card-img-placeholder">
+              {% if donation.food_type == 'cooked' %}🍛{% elif donation.food_type == 'fruits' %}🍎{% elif donation.food_type == 'bakery' %}🥖{% elif donation.food_type == 'dairy' %}🥛{% else %}🍱{% endif %}
+            </div>
+          {% endif %}
+          <div class="card-body pb-2">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <span class="food-type-badge">{{ donation.get_food_type_display }}</span>
+              <span class="badge bg-success bg-opacity-10 text-success" style="font-size:0.7rem;">Available</span>
+            </div>
+            <h6 class="fw-700 mb-1">{{ donation.title }}</h6>
+            <p class="text-muted mb-2" style="font-size:0.82rem;">{{ donation.description|truncatechars:60 }}</p>
+            <div class="d-flex align-items-center gap-3 text-muted" style="font-size:0.8rem;">
+              <span><i class="bi bi-bag-fill me-1"></i>{{ donation.display_quantity }}</span>
+              <span><i class="bi bi-geo-alt me-1"></i>{{ donation.city }}</span>
+            </div>
+          </div>
+          <div class="card-footer bg-transparent border-0 pt-0 pb-3 px-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="expiry-chip"><i class="bi bi-clock me-1"></i>Expires {{ donation.expiry_time|timesince }} ago</span>
+              <a href="{% url 'donation_detail' donation.pk %}" class="btn btn-sm btn-primary">View</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ROLES SECTION -->
+<section class="py-5 bg-white">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 class="section-title">Who Uses ShareBite?</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card p-4 text-center h-100" style="border-top: 4px solid var(--primary);">
+          <div style="font-size:3rem;">🍽️</div>
+          <h5 class="fw-700 mt-3">Restaurants & Cafes</h5>
+          <p class="text-muted">Post end-of-day surplus food instead of throwing it away. Feed communities, not landfills.</p>
+          <a href="{% url 'register' %}" class="btn btn-outline-primary mt-auto">Join as Donor</a>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card p-4 text-center h-100" style="border-top: 4px solid var(--secondary);">
+          <div style="font-size:3rem;">🏠</div>
+          <h5 class="fw-700 mt-3">Individuals & Families</h5>
+          <p class="text-muted">Have leftover food from events or parties? List it and let someone in need benefit from it.</p>
+          <a href="{% url 'register' %}" class="btn btn-outline-success mt-auto">Join as Donor</a>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card p-4 text-center h-100" style="border-top: 4px solid #9b59b6;">
+          <div style="font-size:3rem;">🤝</div>
+          <h5 class="fw-700 mt-3">NGOs & Volunteers</h5>
+          <p class="text-muted">Browse nearby donations, accept them, and deliver to shelters, orphanages, and those in need.</p>
+          <a href="{% url 'register' %}" class="btn mt-auto" style="border:2px solid #9b59b6;color:#9b59b6;border-radius:10px;font-weight:600;">Join as NGO</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI ASSISTANT CTA -->
+<section class="py-5">
+  <div class="container">
+    <div class="cta-banner">
+      <div style="font-size:3rem;">🤖</div>
+      <h2 class="fw-800 mt-2">Meet Your AI Assistant</h2>
+      <p class="mb-4" style="opacity:0.85;max-width:500px;margin:0 auto;">Powered by Google Gemini AI, our assistant is always ready to help with food safety guidelines, donation tips, and platform navigation — 24/7.</p>
+      <button class="btn hero-cta" style="background:#fff;color:var(--primary);font-weight:700;" onclick="toggleChat()">
+        <i class="bi bi-chat-dots-fill me-2"></i>Chat Now — It's Free!
+      </button>
+    </div>
+  </div>
+</section>
+{% endblock %}
