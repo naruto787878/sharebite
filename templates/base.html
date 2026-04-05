@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token }}" />
   <title>{% block title %}ShareBite — Share Food, Spread Love{% endblock %}</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍱</text></svg>" />
   <!-- Bootstrap 5 -->
@@ -124,40 +125,54 @@
 
     /* ── AI CHAT WIDGET ── */
     #chat-fab {
-      position: fixed;
-      bottom: 28px;
-      right: 28px;
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--primary), #ff9a56);
-      color: #fff;
-      border: none;
-      font-size: 1.6rem;
-      box-shadow: 0 4px 20px rgba(255,107,53,0.45);
-      cursor: pointer;
-      z-index: 1300;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.2s, box-shadow 0.2s;
+      position: fixed !important;
+      bottom: 28px !important;
+      right: 28px !important;
+      width: 60px !important;
+      height: 60px !important;
+      border-radius: 50% !important;
+      background: linear-gradient(135deg, var(--primary), #ff9a56) !important;
+      color: #fff !important;
+      border: none !important;
+      font-size: 1.6rem !important;
+      box-shadow: 0 4px 20px rgba(255,107,53,0.45) !important;
+      cursor: pointer !important;
+      z-index: 9999 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      transition: transform 0.2s, box-shadow 0.2s !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      visibility: visible !important;
+      opacity: 1 !important;
     }
-    #chat-fab:hover { transform: scale(1.1); box-shadow: 0 6px 28px rgba(255,107,53,0.6); }
+    #chat-fab:hover { 
+      transform: scale(1.1) !important; 
+      box-shadow: 0 6px 28px rgba(255,107,53,0.6) !important; 
+    }
     #chat-widget {
-      position: fixed;
-      bottom: 100px;
-      right: 28px;
-      width: 360px;
-      max-height: 520px;
-      background: #fff;
-      border-radius: 20px;
-      box-shadow: 0 8px 40px rgba(0,0,0,0.18);
-      z-index: 1300;
-      display: none;
-      flex-direction: column;
-      overflow: hidden;
+      position: fixed !important;
+      bottom: 100px !important;
+      right: 28px !important;
+      width: 360px !important;
+      max-height: 520px !important;
+      background: #fff !important;
+      border-radius: 20px !important;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.18) !important;
+      z-index: 9998 !important;
+      display: none !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      transition: opacity 0.3s, visibility 0.3s !important;
     }
-    #chat-widget.open { display: flex; }
+    #chat-widget.open { 
+      display: flex !important; 
+      visibility: visible !important;
+      opacity: 1 !important;
+    }
     .chat-header {
       background: linear-gradient(135deg, var(--primary), #ff9a56);
       color: #fff;
@@ -250,6 +265,17 @@
 
     @media (max-width: 576px) {
       #chat-widget { width: calc(100vw - 40px); right: 20px; }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
   </style>
 </head>
@@ -381,6 +407,11 @@
 <script>
   // ── Chat Widget ──
   let chatHistory = [];
+  
+  function getCSRFToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+  }
+  
   function toggleChat() {
     const w = document.getElementById('chat-widget');
     w.classList.toggle('open');
@@ -404,7 +435,10 @@
 
     fetch('/api/assistant/', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCSRFToken()
+      },
       body: JSON.stringify({ message: msg, history: chatHistory.slice(-6) })
     })
     .then(r => r.json())

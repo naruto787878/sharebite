@@ -29,34 +29,57 @@
 </div>
 
 <div class="container pb-5">
+
   <!-- STATS -->
   <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
-      <div class="stat-card stat-card-1"><div class="stat-icon">📋</div><div class="stat-num mt-2">{{ stats.total_requests }}</div><div class="stat-label">Total Requests</div></div>
+      <div class="stat-card stat-card-1">
+        <div class="stat-icon">📋</div>
+        <div class="stat-num mt-2">{{ stats.total_requests }}</div>
+        <div class="stat-label">Total Requests</div>
+      </div>
     </div>
     <div class="col-6 col-lg-3">
-      <div class="stat-card stat-card-2"><div class="stat-icon">✅</div><div class="stat-num mt-2">{{ stats.accepted }}</div><div class="stat-label">Accepted</div></div>
+      <div class="stat-card stat-card-2">
+        <div class="stat-icon">✅</div>
+        <div class="stat-num mt-2">{{ stats.accepted }}</div>
+        <div class="stat-label">Accepted</div>
+      </div>
     </div>
     <div class="col-6 col-lg-3">
-      <div class="stat-card stat-card-3"><div class="stat-icon">🏆</div><div class="stat-num mt-2">{{ stats.completed }}</div><div class="stat-label">Completed</div></div>
+      <div class="stat-card stat-card-3">
+        <div class="stat-icon">🏆</div>
+        <div class="stat-num mt-2">{{ stats.completed }}</div>
+        <div class="stat-label">Completed</div>
+      </div>
     </div>
     <div class="col-6 col-lg-3">
-      <div class="stat-card stat-card-4"><div class="stat-icon">⏳</div><div class="stat-num mt-2">{{ stats.pending }}</div><div class="stat-label">Pending</div></div>
+      <div class="stat-card stat-card-4">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-num mt-2">{{ stats.pending }}</div>
+        <div class="stat-label">Pending</div>
+      </div>
     </div>
   </div>
 
   <div class="row g-4">
+
     <!-- AVAILABLE DONATIONS -->
     <div class="col-lg-7">
       <div class="card">
         <div class="card-body">
           <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="fw-700 mb-0"><i class="bi bi-grid-fill me-2 text-primary"></i>Available Donations</h5>
+            <h5 class="fw-700 mb-0">
+              <i class="bi bi-grid-fill me-2 text-primary"></i>Available Donations
+            </h5>
             <form class="d-flex gap-2" method="get">
-              <input type="text" name="city" value="{{ city_filter }}" class="form-control form-control-sm" placeholder="Filter by city..." style="width:160px;">
+              <input type="text" name="city" value="{{ city_filter }}"
+                class="form-control form-control-sm"
+                placeholder="Filter by city..." style="width:160px;">
               <button type="submit" class="btn btn-sm btn-outline-primary">Filter</button>
             </form>
           </div>
+
           {% if available_donations %}
           <div class="d-flex flex-column gap-3">
             {% for donation in available_donations %}
@@ -65,49 +88,29 @@
                 <div class="row align-items-center g-2">
                   <div class="col-auto">
                     <div style="width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;font-size:1.8rem;">
-                      {% if donation.food_type == 'cooked' %}🍛{% elif donation.food_type == 'fruits' %}🍎{% elif donation.food_type == 'bakery' %}🥖{% elif donation.food_type == 'dairy' %}🥛{% elif donation.food_type == 'packaged' %}📦{% else %}🍱{% endif %}
+                      {% if donation.food_type == 'cooked' %}🍛
+                      {% elif donation.food_type == 'fruits' %}🍎
+                      {% elif donation.food_type == 'bakery' %}🥖
+                      {% elif donation.food_type == 'dairy' %}🥛
+                      {% elif donation.food_type == 'packaged' %}📦
+                      {% else %}🍱{% endif %}
                     </div>
                   </div>
                   <div class="col">
                     <div class="fw-700">{{ donation.title }}</div>
-                    <small class="text-muted"><i class="bi bi-bag me-1"></i>{{ donation.display_quantity }} &nbsp;|&nbsp; <i class="bi bi-geo-alt me-1"></i>{{ donation.city }} &nbsp;|&nbsp; <i class="bi bi-clock me-1"></i>Expires {{ donation.expiry_time|timesince }}</small>
+                    <small class="text-muted">
+                      <i class="bi bi-bag me-1"></i>{{ donation.display_quantity }} &nbsp;|&nbsp;
+                      <i class="bi bi-geo-alt me-1"></i>{{ donation.city }} &nbsp;|&nbsp;
+                      <i class="bi bi-clock me-1"></i>Expires {{ donation.expiry_time|timesince }}
+                    </small>
                   </div>
                   <div class="col-auto">
-                    <button class="btn btn-sm btn-success fw-600" data-bs-toggle="modal" data-bs-target="#acceptModal{{ donation.pk }}">
+                    <button
+                      class="btn btn-sm btn-success fw-600"
+                      data-bs-toggle="modal"
+                      data-bs-target="#acceptModal{{ donation.pk }}">
                       <i class="bi bi-check-circle me-1"></i>Accept
                     </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Accept Modal -->
-            <div class="modal fade" id="acceptModal{{ donation.pk }}" tabindex="-1">
-              <div class="modal-dialog">
-                <div class="modal-content" style="border-radius:16px;border:none;">
-                  <div class="modal-header border-0">
-                    <h5 class="modal-title fw-700">Accept Donation</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                  </div>
-                  <div class="modal-body pt-0">
-                    <div class="alert alert-info border-0" style="background:#e8f4fd;border-radius:12px;">
-                      <strong>{{ donation.title }}</strong><br>
-                      <small>{{ donation.display_quantity }} · {{ donation.city }} · Expires: {{ donation.expiry_time|date:"d M, H:i" }}</small>
-                    </div>
-                    <form method="post" action="{% url 'accept_donation' donation.pk %}">
-                      {% csrf_token %}
-                      <div class="mb-3">
-                        <label class="form-label fw-600">Message to Donor (optional)</label>
-                        <textarea name="message" class="form-control" rows="2" placeholder="e.g. We'll pick up by 5 PM today..."></textarea>
-                      </div>
-                      <div class="mb-3">
-                        <label class="form-label fw-600">Estimated Pickup Time</label>
-                        <input type="datetime-local" name="estimated_pickup_time" class="form-control">
-                      </div>
-                      <button type="submit" class="btn btn-success w-100 fw-700">
-                        <i class="bi bi-check-circle-fill me-2"></i>Confirm Accept
-                      </button>
-                    </form>
                   </div>
                 </div>
               </div>
@@ -120,6 +123,7 @@
             <p class="text-muted mt-2">No available donations right now.<br>Try searching a different city!</p>
           </div>
           {% endif %}
+
         </div>
       </div>
     </div>
@@ -128,7 +132,10 @@
     <div class="col-lg-5">
       <div class="card">
         <div class="card-body">
-          <h5 class="fw-700 mb-3"><i class="bi bi-clipboard-check me-2 text-success"></i>My Requests</h5>
+          <h5 class="fw-700 mb-3">
+            <i class="bi bi-clipboard-check me-2 text-success"></i>My Requests
+          </h5>
+
           {% if my_requests %}
           <div class="d-flex flex-column gap-3">
             {% for req in my_requests %}
@@ -137,51 +144,41 @@
                 <div class="fw-600 mb-1">{{ req.donation.title }}</div>
                 <div class="d-flex justify-content-between align-items-center">
                   <small class="text-muted">{{ req.donation.city }} · {{ req.created_at|date:"d M" }}</small>
-                  <span class="badge badge-{{ req.status }}" style="font-size:0.72rem;padding:4px 8px;border-radius:8px;">{{ req.get_status_display }}</span>
+                  <span class="badge badge-{{ req.status }}"
+                    style="font-size:0.72rem;padding:4px 8px;border-radius:8px;">
+                    {{ req.get_status_display }}
+                  </span>
                 </div>
+
                 {% if req.status == 'accepted' %}
                 <div class="mt-2 d-flex gap-2">
                   <form method="post" action="{% url 'mark_picked' req.pk %}">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-sm btn-outline-primary fw-600">🚗 Picked Up</button>
+                    <button type="submit" class="btn btn-sm btn-outline-primary fw-600">
+                      🚗 Picked Up
+                    </button>
                   </form>
                   <form method="post" action="{% url 'reject_donation' req.pk %}">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-sm btn-outline-danger fw-600" onclick="return confirm('Reject this?')">✕ Reject</button>
+                    <button type="submit" class="btn btn-sm btn-outline-danger fw-600"
+                      onclick="return confirm('Reject this?')">
+                      ✕ Reject
+                    </button>
                   </form>
                 </div>
+
                 {% elif req.status == 'picked' %}
                 <div class="mt-2">
-                  <button class="btn btn-sm btn-success fw-600 w-100" data-bs-toggle="modal" data-bs-target="#completeModal{{ req.pk }}">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-success fw-600 w-100"
+                    data-bs-toggle="modal"
+                    data-bs-target="#completeModal{{ req.pk }}">
                     ✅ Mark Completed
                   </button>
                 </div>
-                <!-- Complete Modal -->
-                <div class="modal fade" id="completeModal{{ req.pk }}" tabindex="-1">
-                  <div class="modal-dialog">
-                    <div class="modal-content" style="border-radius:16px;border:none;">
-                      <div class="modal-header border-0">
-                        <h5 class="modal-title fw-700">Mark as Completed</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                      </div>
-                      <div class="modal-body pt-0">
-                        <form method="post" action="{% url 'mark_completed' req.pk %}">
-                          {% csrf_token %}
-                          <div class="mb-3">
-                            <label class="form-label fw-600">People Served (approx.)</label>
-                            <input type="number" name="people_served" class="form-control" placeholder="e.g. 50" min="1">
-                          </div>
-                          <div class="mb-3">
-                            <label class="form-label fw-600">Feedback / Notes</label>
-                            <textarea name="feedback" class="form-control" rows="2" placeholder="How was the food quality?"></textarea>
-                          </div>
-                          <button type="submit" class="btn btn-success w-100 fw-700">🏆 Mark Completed</button>
-                        </form>
-                      </div>
-                    </div>
-                  </div>
-                </div>
                 {% endif %}
+
               </div>
             </div>
             {% endfor %}
@@ -192,9 +189,215 @@
             <p class="text-muted mt-2">No requests yet.<br>Accept a donation to get started!</p>
           </div>
           {% endif %}
+
         </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{# ================================================================ #}
+{# ALL MODALS ARE HERE — OUTSIDE ALL CARDS AND CONTAINERS           #}
+{# THIS IS THE KEY FIX — modals must be direct children of body     #}
+{# Putting modals inside nested cards causes Bootstrap to repaint   #}
+{# the layout when it moves them, which creates the flicker         #}
+{# ================================================================ #}
+
+{% if available_donations %}
+{% for donation in available_donations %}
+<div class="modal fade" id="acceptModal{{ donation.pk }}" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content" style="border-radius:16px;border:none;">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-700">Accept Donation</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body pt-0">
+        <div class="alert alert-info border-0" style="background:#e8f4fd;border-radius:12px;">
+          <strong>{{ donation.title }}</strong><br>
+          <small>{{ donation.display_quantity }} · {{ donation.city }} · Expires: {{ donation.expiry_time|date:"d M, H:i" }}</small>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-600">Message to Donor (optional)</label>
+          <textarea id="msg-{{ donation.pk }}" class="form-control" rows="2"
+            placeholder="e.g. We'll pick up by 5 PM today..."></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-600">Estimated Pickup Time</label>
+          <input type="datetime-local" id="time-{{ donation.pk }}" class="form-control">
+        </div>
+        <div id="accept-error-{{ donation.pk }}" class="alert alert-danger d-none border-0"
+          style="border-radius:10px;"></div>
+        <button class="btn btn-success w-100 fw-700"
+          onclick="acceptDonation({{ donation.pk }}, this)">
+          <i class="bi bi-check-circle-fill me-2"></i>Confirm Accept
+        </button>
       </div>
     </div>
   </div>
 </div>
+{% endfor %}
+{% endif %}
+
+{% if my_requests %}
+{% for req in my_requests %}
+{% if req.status == 'picked' %}
+<div class="modal fade" id="completeModal{{ req.pk }}" tabindex="-1"
+  data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog">
+    <div class="modal-content" style="border-radius:16px;border:none;">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-700">Mark as Completed</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body pt-0">
+        <div class="alert alert-success border-0" style="background:#d4edda;border-radius:12px;">
+          <strong>{{ req.donation.title }}</strong><br>
+          <small>{{ req.donation.city }} · Picked up · Please confirm completion</small>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-600">People Served (approx.)</label>
+          <input type="number" id="peopleServed{{ req.pk }}"
+            class="form-control" placeholder="e.g. 50" min="1">
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-600">Feedback / Notes</label>
+          <textarea id="feedback{{ req.pk }}" class="form-control" rows="2"
+            placeholder="How was the food quality?"></textarea>
+        </div>
+        <div id="complete-error-{{ req.pk }}" class="alert alert-danger d-none border-0"
+          style="border-radius:10px;"></div>
+        <button type="button" class="btn btn-success w-100 fw-700"
+          onclick="markCompleted({{ req.pk }}, this)">
+          🏆 Mark Completed
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endfor %}
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function getCSRFToken() {
+  return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+}
+
+function acceptDonation(pk, btn) {
+  const message    = document.getElementById('msg-'  + pk)?.value || '';
+  const pickupTime = document.getElementById('time-' + pk)?.value || '';
+  const errBox     = document.getElementById('accept-error-' + pk);
+
+  btn.disabled  = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Accepting...';
+  errBox.classList.add('d-none');
+
+  const formData = new FormData();
+  formData.append('message', message);
+  formData.append('estimated_pickup_time', pickupTime);
+  formData.append('csrfmiddlewaretoken', getCSRFToken());
+
+  fetch('/ngo/accept/' + pk + '/', {
+    method:   'POST',
+    body:     formData,
+    headers:  { 'X-Requested-With': 'XMLHttpRequest' },
+    redirect: 'follow',
+  })
+  .then(res => {
+    if (res.ok || res.redirected) {
+      const modalEl = document.getElementById('acceptModal' + pk);
+      const modal   = bootstrap.Modal.getInstance(modalEl);
+      if (modal) modal.hide();
+      modalEl.addEventListener('hidden.bs.modal', () => {
+        showToast('✅ Donation accepted! Please pick it up on time. 🚗', 'success');
+        setTimeout(() => location.reload(), 1500);
+      }, { once: true });
+    } else {
+      throw new Error('Error ' + res.status);
+    }
+  })
+  .catch(err => {
+    console.error('Donation acceptance error:', err);
+    btn.disabled  = false;
+    btn.innerHTML = '<i class="bi bi-check-circle-fill me-2"></i>Confirm Accept';
+    errBox.textContent = '⚠️ Something went wrong. Please try again.';
+    errBox.classList.remove('d-none');
+    showToast('❌ Failed to accept donation. Please try again.', 'danger');
+  });
+}
+
+function markCompleted(pk, btn) {
+  const peopleServed = document.getElementById('peopleServed' + pk)?.value || '';
+  const feedback     = document.getElementById('feedback'     + pk)?.value || '';
+  const errBox       = document.getElementById('complete-error-' + pk);
+
+  if (!peopleServed) {
+    errBox.textContent = '⚠️ Please enter number of people served.';
+    errBox.classList.remove('d-none');
+    return;
+  }
+
+  btn.disabled  = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Marking...';
+  errBox.classList.add('d-none');
+
+  const formData = new FormData();
+  formData.append('people_served', peopleServed);
+  formData.append('feedback', feedback);
+  formData.append('csrfmiddlewaretoken', getCSRFToken());
+
+  fetch('/ngo/request/' + pk + '/completed/', {
+    method:   'POST',
+    body:     formData,
+    headers:  { 'X-Requested-With': 'XMLHttpRequest' },
+    redirect: 'follow',
+  })
+  .then(res => {
+    if (res.ok || res.redirected) {
+      const modalEl = document.getElementById('completeModal' + pk);
+      const modal   = bootstrap.Modal.getInstance(modalEl);
+      if (modal) modal.hide();
+      modalEl.addEventListener('hidden.bs.modal', () => {
+        showToast('✅ Donation marked as completed! Thank you! 🏆', 'success');
+        setTimeout(() => location.reload(), 1500);
+      }, { once: true });
+    } else {
+      throw new Error('Error ' + res.status);
+    }
+  })
+  .catch(err => {
+    console.error('Mark completed error:', err);
+    btn.disabled  = false;
+    btn.innerHTML = '🏆 Mark Completed';
+    errBox.textContent = '⚠️ Something went wrong. Please try again.';
+    errBox.classList.remove('d-none');
+    showToast('❌ Failed to mark as completed. Please try again.', 'danger');
+  });
+}
+
+function showToast(message, type) {
+  let container = document.getElementById('toast-container');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'toast-container';
+    container.style.cssText = 'position:fixed;top:80px;right:20px;z-index:9999;min-width:280px;';
+    document.body.appendChild(container);
+  }
+  const colors = { success:'#d4edda', danger:'#f8d7da', info:'#cff4fc' };
+  const toast  = document.createElement('div');
+  toast.style.cssText =
+    'background:' + (colors[type] || colors.info) + ';' +
+    'padding:1rem 1.2rem;border-radius:12px;' +
+    'box-shadow:0 4px 20px rgba(0,0,0,0.12);' +
+    'font-weight:600;margin-bottom:8px;animation:fadeInUp 0.3s ease;';
+  toast.textContent = message;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3500);
+}
+</script>
 {% endblock %}

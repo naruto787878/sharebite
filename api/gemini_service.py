@@ -43,42 +43,61 @@ If asked about something outside your scope, politely redirect to platform-relat
 def ask_gemini(user_message: str, conversation_history: list = None) -> str:
     """
     Send a message to Gemini API and return the response.
-    Falls back to a helpful static response if API key not configured.
+    Falls back to a helpful static response if API key not configured or API fails.
     """
     api_key = settings.GEMINI_API_KEY
 
     if not api_key:
+        logger.info("GEMINI_API_KEY not configured. Using fallback.")
         return _fallback_response(user_message)
 
     try:
         import google.generativeai as genai
+        from socket import timeout as socket_timeout
+        
         genai.configure(api_key=api_key)
 
         model = genai.GenerativeModel(
-            model_name="gemini-pro",
+            model_name="gemini-2.5-flash",
             system_instruction=SYSTEM_CONTEXT
         )
 
-        # Build conversation history for context
-        if conversation_history:
-            chat = model.start_chat(history=[
-                {"role": msg["role"], "parts": [msg["content"]]}
-                for msg in conversation_history[-6:]  # last 6 messages for context
-            ])
-            response = chat.send_message(user_message)
-        else:
-            response = model.generate_content(
-                f"{SYSTEM_CONTEXT}\n\nUser: {user_message}"
-            )
-
-        return response.text
+        # Try to get response from Gemini API
+        try:
+            # Build conversation history for context
+            if conversation_history:
+                # Convert conversation history to Gemini format
+                # Map 'user' -> 'user', 'assistant' -> 'model'
+                history = []
+                for msg in conversation_history[-6:]:  # last 6 messages for context
+                    role = "model" if msg["role"] == "assistant" else msg["role"]
+                    history.append({
+                        "role": role,
+                        "parts": [{"text": msg["content"]}]
+                    })
+                
+                chat = model.start_chat(history=history)
+                response = chat.send_message(user_message, request_options={"timeout": 10})
+            else:
+                response = model.generate_content(
+                    user_message,
+                    request_options={"timeout": 10}
+                )
+            
+            result = response.text
+            logger.info(f"Gemini response success for message: {user_message[:50]}...")
+            return result
+            
+        except (socket_timeout, TimeoutError):
+            logger.warning("Gemini API timeout. Using fallback response.")
+            return _fallback_response(user_message)
 
     except ImportError:
         logger.warning("google-generativeai not installed. Using fallback.")
         return _fallback_response(user_message)
     except Exception as e:
-        logger.error(f"Gemini API error: {e}")
-        return _error_response()
+        logger.error(f"Gemini API error: {type(e).__name__}: {e}")
+        return _fallback_response(user_message)
 
 
 def _fallback_response(message: str) -> str:
@@ -144,8 +163,7 @@ def _fallback_response(message: str) -> str:
             "• **Food safety** — storage and handling tips\n"
             "• **NGO process** — how to accept & collect donations\n"
             "• **Account help** — registration, login, profile\n\n"
-            "Try asking: *'How do I donate food?'* or *'What are food safety rules?'* 😊\n\n"
-            "*(Note: AI responses powered by Gemini API — configure your API key for full AI chat!)*"
+            "Try asking: *'How do I donate food?'* or *'What are food safety rules?'* 😊"
         )
 
 
